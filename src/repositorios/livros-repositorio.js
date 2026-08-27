@@ -16,6 +16,7 @@ export function inserir(dados) {
     titulo: dados.titulo,
     autor: dados.autor,
     ano: dados.ano,
+    editora_id: dados.editora_id,
     emprestado: false,
     criadoEm: new Date().toISOString(),
   };

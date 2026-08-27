@@ -76,6 +76,24 @@ describe('livros', () => {
     assert.equal(livros[0].titulo, 'Vidas Secas');
   });
 
+  it('filtra a listagem por autor ignorando maiúsculas', async () => {
+    await criarLivro({ titulo: 'Dom Casmurro', autor: 'Machado de Assis', ano: 1899 });
+    
+    const resposta = await fetch(`${base}/livros?autor=MACHADO`);
+    const livros = await resposta.json();
+    assert.equal(livros.length, 1);
+    assert.equal(livros[0].titulo, 'Dom Casmurro');
+  });
+
+  it('filtra a listagem por autor completo em maiúsculas', async () => {
+    await criarLivro({ titulo: 'Dom Casmurro', autor: 'Machado de Assis', ano: 1899 });
+    
+    const resposta = await fetch(`${base}/livros?autor=MACHADO DE ASSIS`);
+    const livros = await resposta.json();
+    assert.equal(livros.length, 1);
+    assert.equal(livros[0].titulo, 'Dom Casmurro');
+  });
+
   it('atualiza um livro existente', async () => {
     const { corpo: criado } = await criarLivro();
     const resposta = await fetch(`${base}/livros/${criado.id}`, {

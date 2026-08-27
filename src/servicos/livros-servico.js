@@ -1,4 +1,5 @@
 import * as repositorio from '../repositorios/livros-repositorio.js';
+import * as editorasServico from './editoras-servico.js';
 import { dadosInvalidos, naoEncontrado } from '../comum/erros.js';
 
 const CAMPOS_OBRIGATORIOS = ['titulo', 'autor', 'ano'];
@@ -13,6 +14,9 @@ function validar(dados) {
   if (!Number.isInteger(dados.ano)) {
     throw dadosInvalidos('O campo "ano" precisa ser um número inteiro.');
   }
+  if (dados.editora_id) {
+    editorasServico.buscarPorId(dados.editora_id);
+  }
 }
 
 function exigirExistente(id) {
@@ -26,8 +30,8 @@ function exigirExistente(id) {
 export function listar({ autor } = {}) {
   const livros = repositorio.listar();
   if (!autor) return livros;
-  const procurado = autor.toLowerCase();
-  return livros.filter((livro) => livro.autor.toLowerCase().includes(procurado));
+  const procurado = autor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "");
+  return livros.filter((livro) => livro.autor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, "").includes(procurado));
 }
 
 export function buscarPorId(id) {
@@ -47,6 +51,7 @@ export function atualizar(id, dados) {
     titulo: dados.titulo,
     autor: dados.autor,
     ano: dados.ano,
+    editora_id: dados.editora_id,
   });
 }
 
